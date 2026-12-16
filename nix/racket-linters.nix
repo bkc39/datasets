@@ -1,4 +1,5 @@
 # Resyntax and the packages it needs beyond the Racket distribution, pinned for the dev shell.
+# Resyntax is branch `fast` of bkc39/resyntax: upstream, faster, with --jobs, --cache and --make.
 # To bump: new rev, hash "", build .#racket-linters, paste Nix's hash (--deps fail names a gap).
 { stdenvNoCC, fetchFromGitHub, fetchFromGitLab, linkFarm, racket }:
 
@@ -13,9 +14,9 @@ let
     "sha256-Ulzs96eiF47YKO6jZjtWshOyknkn7cmA0UpyeXeDz3s=";
 
   sources = {
-    resyntax = github "jackfirth" "resyntax"
-      "40f3497321f8590eb6a0b7c7984a9116323b7ebf"
-      "sha256-qd48mLtgWfPiaTN8qzaMxE0Gp48+4OGeXkkaubb/HyQ=";
+    resyntax = github "bkc39" "resyntax"
+      "f6f1c61a90ca472bc95f2ffedf4d8a1f5477f951"
+      "sha256-3LRW1G3vyxqI69cDEx4uIczB1111+M7nt4o0AVkVv3E=";
     br-parser-tools-lib = "${gitlab "mbutterick" "br-parser-tools"
       "95b7c69cf9d660a51abf4742378b9adb7100d25a"
       "sha256-and0y3rBjXwmgaEwwXzJOTgX/wCSY0uUfB3+U4JLTrk="}/br-parser-tools-lib";

@@ -17,8 +17,12 @@ if ! racket -l racket/base -l pkg/lib \
   fail "The pinned Resyntax is not installed; enter the dev shell (nix develop)."
 fi
 
+flags=(--make --jobs "${RESYNTAX_JOBS:-$(($(nproc) < 6 ? $(nproc) : 6))}")
+# The cache misses a change to a macro that an unchanged file uses.
+[ -n "${CI-}" ] || flags+=(--cache "${XDG_CACHE_HOME:-$HOME/.cache}/resyntax")
+
 rc=0
-out=$(racket -l- resyntax/cli analyze \
+out=$(racket -l- resyntax/cli analyze "${flags[@]}" \
         --local-git-repository . "$base_ref" --analyzer-timeout 30000 2>&1) || rc=$?
 echo "$out"
 if [ "$rc" -ne 0 ]; then
