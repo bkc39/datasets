@@ -12,7 +12,7 @@ metadata describing their source and meaning.
 
 @section[#:tag "datasets-core-install"]{Installing and loading data}
 
-Use Racket 9.3 or later. Install the core package from the Racket catalog:
+Use Racket 9.0 or later. Install the core package from the Racket catalog:
 
 @commandline{raco pkg install --auto datasets-core}
 

@@ -2,7 +2,7 @@
 (define collection 'multi)
 (define version "0.2")
 (define deps
-  '(("base" #:version "9.3")
+  '(("base" #:version "9.0")
     ("datasets-core" #:version "0.4")
     ("datasets-r" #:version "0.2")
     ("datasets-uci" #:version "0.2")

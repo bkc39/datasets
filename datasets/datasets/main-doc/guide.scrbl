@@ -12,7 +12,7 @@ know which procedure you need, turn to the @secref["datasets-reference"].
 
 @section[#:tag "datasets-install"]{Installation and a first dataset}
 
-Use Racket 9.3 or later. Install from the Racket catalog:
+Use Racket 9.0 or later. Install from the Racket catalog:
 
 @commandline{raco pkg install --auto datasets}
 
