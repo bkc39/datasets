@@ -3,14 +3,13 @@
          (only-in datasets/fetch-private/mat mat-class/c)
          (only-in file/gzip deflate)
          (only-in file/tar tar->output)
-         (only-in file/zip zip->output zip-entry)
          (only-in racket/contract/base -> ->* any any/c contract-out hash/c integer-in list/c listof
                   non-empty-listof or/c)
-         (only-in racket/file file->bytes make-directory*)
+         (only-in racket/file make-directory*)
          (only-in racket/list append* append-map first second)
          (only-in racket/match match match-define match-lambda)
          (only-in racket/path path-only)
-         (only-in racket/port call-with-output-bytes open-output-nowhere)
+         (only-in racket/port call-with-output-bytes)
          (only-in racket/string string-contains? string-prefix?)
          (only-in threading ~>))
 (provide (contract-out
@@ -78,26 +77,42 @@
   (call-with-output-file file
     (lambda (out) (if (bytes? content) (write-bytes content out) (write-string content out)))))
 
-(define stored-level 0)
-(define deflated-level 6)
+(define stored-method 0)
+(define deflated-method 8)
+(define dos-date-1980-01-01 #x21)
 
-(define (deflated-size data)
-  (define-values (_in out _crc) (deflate (open-input-bytes data) (open-output-nowhere)))
-  out)
+(define (u16 n) (integer->integer-bytes n 2 #f #f))
+
+(define (deflate-bytes data)
+  (define out (open-output-bytes))
+  (define-values (_in _out crc) (deflate (open-input-bytes data) out))
+  (values (get-output-bytes out) crc))
 
 (define (zip-bytes members)
-  (call-with-temporary-fixture
-   (lambda (dir)
-     (define file (build-path dir "members.zip"))
-     (call-with-output-file file
-       (lambda (out)
-         (zip->output (for/list ([member (in-list members)])
-                        (match-define (list name data) member)
-                        (zip-entry 'file (string->path name) data (bytes-length data) (hash)
-                                   (if (< (deflated-size data) (bytes-length data)) deflated-level stored-level)))
-                      out
-                      #:get-timestamp (lambda (_) 0))))
-     (file->bytes file))))
+  (define-values (locals centrals directory-offset)
+    (for/fold ([locals '()] [centrals '()] [offset 0]
+               #:result (values (reverse locals) (reverse centrals) offset))
+              ([member (in-list members)])
+      (match-define (list name data) member)
+      (define-values (deflated crc) (deflate-bytes data))
+      (define-values (method body)
+        (if (< (bytes-length deflated) (bytes-length data))
+            (values deflated-method deflated)
+            (values stored-method data)))
+      (define name-bytes (string->bytes/utf-8 name))
+      (define fields
+        (bytes-append (u16 0) (u16 method) (u16 0) (u16 dos-date-1980-01-01) (u32 crc #f)
+                      (u32 (bytes-length body) #f) (u32 (bytes-length data) #f)
+                      (u16 (bytes-length name-bytes)) (u16 0)))
+      (define local (bytes-append (u32 #x04034b50 #f) (u16 20) fields name-bytes body))
+      (define central
+        (bytes-append (u32 #x02014b50 #f) (u16 20) (u16 20) fields
+                      (u16 0) (u16 0) (u16 0) (u32 0 #f) (u32 offset #f) name-bytes))
+      (values (cons local locals) (cons central centrals) (+ offset (bytes-length local)))))
+  (define directory (apply bytes-append centrals))
+  (bytes-append (apply bytes-append locals) directory
+                (u32 #x06054b50 #f) (u16 0) (u16 0) (u16 (length members)) (u16 (length members))
+                (u32 (bytes-length directory) #f) (u32 directory-offset #f) (u16 0)))
 
 (define (call-with-upstream-files upstream proc)
   (call-with-temporary-fixture

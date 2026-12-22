@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: ['9.3', stable]
+        version: ['9.0', '9.1', '9.2', stable]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -39,7 +39,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: ['9.3', stable]
+        version: ['9.0', stable]
     runs-on: macos-15
     timeout-minutes: 60
     steps:

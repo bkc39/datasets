@@ -4,7 +4,7 @@ The documentation is a work in progress. Basic loading, table access, metadata,
 and format conversion are documented; explanations and worked examples are
 still being expanded.
 
-Bundled datasets for Racket 9.3+: mtcars, iris, faithful, anscombe,
+Bundled datasets for Racket 9.0+: mtcars, iris, faithful, anscombe,
 airquality, us-arrests, plant-growth, tooth-growth, titanic, air-passengers,
 diabetes, breast-cancer, and wine in `datasets-core`, plus penguins,
 penguins-raw, gapminder, datasaurus-dozen, titanic-passengers,
@@ -145,7 +145,8 @@ nix develop                # isolated environment, no R tooling
 
 Outputs cover x86-64/AArch64 Linux and AArch64 macOS; the pinned nixpkgs has
 dropped Intel macOS. CI evaluates every output system and runs Nix on Linux
-x86-64 and macOS AArch64, plus ordinary Racket 9.3/stable installation checks.
+x86-64 and macOS AArch64, plus ordinary Racket installation checks: 9.0,
+9.1, 9.2 and stable on Linux, 9.0 and stable on macOS.
 The flake pins sources and reuses Polars' native derivation and prefetched
 dependency closure. Installation, examples, tests, and documentation run
 offline.
