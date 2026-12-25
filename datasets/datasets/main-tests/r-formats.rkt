@@ -4,9 +4,8 @@
                   dataset-table-names dataset-table-row-count load-dataset)
          (only-in datasets/data-frame data-frame-column-names)
          (only-in math/matrix matrix-num-cols matrix-num-rows matrix-ref)
-         (prefix-in pl: (only-in polars ~> agg col dataframe-column dataframe-column-names
-                                 dataframe-height dataframe-sort group-by head mean polars-null?
-                                 series-ref shape))
+         (prefix-in pl: (only-in polars ~> agg col column-names group-by head height mean
+                                 polars-null? ref shape sort))
          (only-in racket/match match-define))
 (module+ test
   (require (only-in rackunit check-= check-equal? check-exn check-true))
@@ -26,7 +25,7 @@
       (gapminder ("year" "life-exp" "pop" "gdp-percap")) (datasaurus-dozen ("x" "y"))
       (titanic-passengers ("passenger-id" "survived" "pclass" "sib-sp" "parch" "fare"))))
   (define (polars-value frame name row)
-    (pl:series-ref (pl:dataframe-column frame name) row))
+    (pl:ref (pl:ref frame name) row))
 
   (for ([c (in-list cases)])
     (match-define (list* id rows cols cells) c)
@@ -36,7 +35,7 @@
     (check-equal? (dataset-table-row-count table) rows)
     (check-equal? (length (dataset-table-names table)) cols)
     (check-equal? (pl:shape frame) (list rows cols))
-    (check-equal? (pl:dataframe-column-names frame) (dataset-table-names table))
+    (check-equal? (pl:column-names frame) (dataset-table-names table))
     (check-equal? (df:df-row-count df) rows)
     (check-equal? (data-frame-column-names df) (dataset-table-names table))
     (for ([cell (in-list cells)])
@@ -68,8 +67,8 @@
     (pl:~> penguins
            (pl:group-by "species")
            (pl:agg (pl:mean (pl:col "body-mass-g")))
-           (pl:dataframe-sort '("species"))))
-  (check-equal? (pl:dataframe-height by-species) 3)
+           (pl:sort '("species"))))
+  (check-equal? (pl:height by-species) 3)
   (for ([row (in-naturals)]
         [expected (in-list '(("Adelie" 3700.662251655629) ("Chinstrap" 3733.0882352941176)
                              ("Gentoo" 5076.016260162602)))])

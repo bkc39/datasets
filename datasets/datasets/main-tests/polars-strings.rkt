@@ -2,7 +2,7 @@
 (require (only-in datasets dataset-info dataset-missing? dataset-table-column
                   dataset-table-names load-dataset)
          (only-in datasets/polars table->polars)
-         (prefix-in pl: (only-in polars dataframe-column polars-null? series-ref))
+         (prefix-in pl: (only-in polars polars-null? ref))
          (only-in racket/list take)
          (only-in racket/match match-let*))
 
@@ -27,7 +27,7 @@
 (define (column-mismatches cells series)
   (for/list ([cell (in-vector cells)]
              [row (in-naturals)]
-             #:unless (same-cell? cell (pl:series-ref series row)))
+             #:unless (same-cell? cell (pl:ref series row)))
     row))
 
 (define (mismatch-message label rows)
@@ -51,11 +51,11 @@
                 (filter (λ (name) (string-cells? (dataset-table-column table name)))
                         (dataset-table-names table)))
   (define (check-column frame name label)
-    (define rows (column-mismatches (dataset-table-column table name) (pl:dataframe-column frame name)))
+    (define rows (column-mismatches (dataset-table-column table name) (pl:ref frame name)))
     (check-equal? (length rows) 0 (mismatch-message label rows)))
   (match-let* ([(list first second _ ...) string-columns]
                [swapped (column-mismatches (dataset-table-column table first)
-                                           (pl:dataframe-column (table->polars table) second))])
+                                           (pl:ref (table->polars table) second))])
     (check-true (> (length swapped) 1000))
     (check-true (< (string-length (mismatch-message "swapped" swapped)) 120)))
   (for ([trial (in-range 4)])

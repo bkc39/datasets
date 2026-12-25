@@ -8,7 +8,7 @@
     ("datasets-uci" #:version "0.2")
     ("datasets-islr" #:version "0.2")
     ("datasets-fetch" #:version "0.3")
-    ("polars" #:version "0.1.1")
+    ("polars" #:version "0.5")
     "math-lib" "data-frame"))
 (define build-deps '("rackunit-lib" "scribble-lib" "racket-doc" "math-doc" "plot-lib" "threading-lib"))
 (define pkg-desc "Bundled, attributed datasets and dataframe adapters")

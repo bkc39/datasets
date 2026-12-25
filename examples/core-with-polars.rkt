@@ -6,5 +6,5 @@
   (pl:dataframe
    (for/list ([name (in-list (dataset-table-names iris))])
      (pl:series (dataset-table-column iris name) #:name name))))
-(unless (= 150 (pl:dataframe-height frame)) (error 'example "unexpected height"))
+(unless (= 150 (pl:height frame)) (error 'example "unexpected height"))
 (void (pl:~> frame (pl:group-by "species") (pl:agg (pl:mean (pl:col "sepal-length")))))
