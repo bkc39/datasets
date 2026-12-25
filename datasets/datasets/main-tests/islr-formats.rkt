@@ -5,8 +5,7 @@
          (only-in datasets/data-frame data-frame-column-names)
          (only-in datasets/islr-tests/columns column-names)
          (only-in math/matrix matrix-num-cols matrix-num-rows matrix-ref)
-         (prefix-in pl: (only-in polars dataframe-column dataframe-column-names polars-null?
-                                 series-ref shape))
+         (prefix-in pl: (only-in polars column-names polars-null? ref shape))
          (only-in racket/match match-define))
 (module+ test
   (require (only-in rackunit check-= check-equal? check-true))
@@ -35,7 +34,7 @@
       (vowel ("split" 989 "test") ("y" 989 11))
       (wage ("education" 0 "1. < HS Grad") ("wage" 0 75.04315401735154))
       (weekly ("direction" 0 "Down"))))
-  (define (polars-value frame name row) (pl:series-ref (pl:dataframe-column frame name) row))
+  (define (polars-value frame name row) (pl:ref (pl:ref frame name) row))
   (define (numeric-columns id)
     (column-names id (lambda (meta)
                        (and (member (hash-ref meta "type") '("integer" "real"))
@@ -52,7 +51,7 @@
     (define columns (numeric-columns id))
     (define matrix (load-dataset id #:format 'matrix #:columns columns))
     (check-equal? (pl:shape frame) (list rows (length names)))
-    (check-equal? (pl:dataframe-column-names frame) names)
+    (check-equal? (pl:column-names frame) names)
     (check-equal? (df:df-row-count df) rows)
     (check-equal? (data-frame-column-names df) names)
     (check-equal? (list (matrix-num-rows matrix) (matrix-num-cols matrix))

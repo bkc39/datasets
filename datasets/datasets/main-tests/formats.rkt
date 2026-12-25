@@ -13,9 +13,8 @@
          (only-in datasets/data-frame data-frame-column-names)
          (only-in datasets/polars table->polars)
          (only-in math/matrix matrix-ref)
-         (prefix-in pl: (only-in polars column-names dataframe-column dataframe-column-names
-                                 dataframe-height dataframe-rename dataframe? polars-null? series-dtype
-                                 series-ref shape))
+         (prefix-in pl: (only-in polars column-name column-names dataframe? dtype height
+                                 polars-null? ref rename shape))
          (only-in racket/list last))
 (module+ test
   (require (only-in rackunit check-= check-eq? check-equal? check-exn check-true test-case))
@@ -28,16 +27,16 @@
       (check-true (pl:dataframe? p))
       (check-equal? (pl:shape p) (list (dataset-table-row-count t) (length names)))
       (check-equal? (pl:column-names p) names)
-      (check-equal? (pl:dataframe-column-names p) names)
+      (check-equal? (for/list ([i (in-range (length names))]) (pl:column-name p i)) names)
       (check-equal? (data-frame-column-names d) names)
-      (check-equal? (pl:dataframe-height p) (dataset-table-row-count t))
+      (check-equal? (pl:height p) (dataset-table-row-count t))
       (for ([name (in-list names)])
-        (define s (pl:dataframe-column p name))
+        (define s (pl:ref p name))
         (for ([v (in-vector (dataset-table-column t name))] [i (in-naturals)])
           (check-equal? (df:df-ref d i name) v)
-          (cond [(dataset-missing? v) (check-true (pl:polars-null? (pl:series-ref s i)))]
-                [(number? v) (check-= (pl:series-ref s i) v 1e-14)]
-                [else (check-equal? (pl:series-ref s i) v)])))
+          (cond [(dataset-missing? v) (check-true (pl:polars-null? (pl:ref s i)))]
+                [(number? v) (check-= (pl:ref s i) v 1e-14)]
+                [else (check-equal? (pl:ref s i) v)])))
       (define numeric
         (filter (lambda (n) (for/and ([v (in-vector (dataset-table-column t n))]) (number? v))) names))
       (when (pair? numeric)
@@ -65,8 +64,8 @@
   (df:df-set! d 0 -100 "sepal-length")
   (check-equal? (df:df-ref (load-iris #:format 'data-frame) 0 "sepal-length") 5.1)
   (define p (load-iris))
-  (define renamed (pl:dataframe-rename p "species" "label"))
-  (check-equal? (last (pl:dataframe-column-names (load-iris))) "species")
+  (define renamed (pl:rename p "species" "label"))
+  (check-equal? (last (pl:column-names (load-iris))) "species")
   (check-exn #rx"species" (lambda () (load-iris #:format 'matrix)))
   (check-exn #rx"ozone" (lambda () (load-airquality #:format 'matrix #:columns '("ozone"))))
   (check-exn #rx"format|polars" (lambda () (load-iris #:format 'bad)))
@@ -74,11 +73,11 @@
   (call-with-registry-fixtures (list (registry-fixture "sibling"))
     (lambda ()
       (check-equal? (load-dataset 'toy #:format 'table) (load-dataset-table 'toy))
-      (check-equal? (pl:dataframe-height (load-dataset 'toy)) 3)
+      (check-equal? (pl:height (load-dataset 'toy)) 3)
       (check-formats)
       (check-loaders)))
   (define (dtypes p)
-    (map (lambda (c) (pl:series-dtype (pl:dataframe-column p c))) (pl:dataframe-column-names p)))
+    (map (lambda (c) (pl:dtype (pl:ref p c))) (pl:column-names p)))
   (check-equal? (dtypes (load-dataset 'cars)) '(float64 float64))
   (define untyped-rows (hash "nt" '((1 2.5) (2 3.5)) "nz" '()))
   (define untyped-text
@@ -99,19 +98,19 @@
         #:data (for/hash ([(name text) (in-hash untyped-text)]) (values name (gzip-bytes text))))
        (call-with-registry-fixtures (list dir)
          (lambda ()
-           (check-equal? (pl:dataframe-height (load-dataset 'nt)) 2)
+           (check-equal? (pl:height (load-dataset 'nt)) 2)
            (define empty (load-dataset 'nz))
-           (check-equal? (pl:dataframe-height empty) 0)
+           (check-equal? (pl:height empty) 0)
            (check-equal? (dtypes empty) '(string string)))))))
   (test-case "info without \"columns\" converts to polars"
     (define no-columns
       (table->polars (unchecked-dataset-table '("a" "b") #(#(1 2) #(2.5 3.5)) 2 (hash))))
-    (check-equal? (pl:dataframe-height no-columns) 2)
+    (check-equal? (pl:height no-columns) 2)
     (check-equal? (dtypes no-columns) '(int64 float64)))
   (test-case "zero rows and no \"columns\" give empty string columns"
     (define no-columns-empty
       (table->polars (unchecked-dataset-table '("a" "b") #(#() #()) 0 (hash))))
-    (check-equal? (pl:dataframe-height no-columns-empty) 0)
+    (check-equal? (pl:height no-columns-empty) 0)
     (check-equal? (dtypes no-columns-empty) '(string string)))
   (test-case "zero rows take each column's dtype from its \"type\""
     (define typed-empty
@@ -131,5 +130,5 @@
             (check-equal? (cache-files root) '())
             (check-equal? (table-digest (load-dataset 'toy-remote #:format 'table))
                           toy-table-digest)
-            (check-equal? (pl:dataframe-height (load-dataset 'toy-remote)) 3)))))
+            (check-equal? (pl:height (load-dataset 'toy-remote)) 3)))))
     (check-exn #rx"blaming: [^\n]*formats\\.rkt" (lambda () (load-dataset 'iris #:download? 1)))))

@@ -9,8 +9,7 @@
          (only-in datasets/matrix table->matrix)
          (only-in datasets/polars table->polars)
          (only-in math/matrix matrix->list*)
-         (prefix-in pl: (only-in polars dataframe-column dataframe-column-names series-dtype
-                                 series-ref shape))
+         (prefix-in pl: (only-in polars column-names dtype ref shape))
          (only-in racket/list append-map)
          (only-in racket/match match match-define))
 (module+ test
@@ -21,12 +20,12 @@
       ['table t]
       ['polars
        (define p (table->polars t))
-       (define names (pl:dataframe-column-names p))
+       (define names (pl:column-names p))
        (list (pl:shape p) names
-             (for/list ([n (in-list names)]) (pl:series-dtype (pl:dataframe-column p n)))
+             (for/list ([n (in-list names)]) (pl:dtype (pl:ref p n)))
              (for/list ([n (in-list names)])
-               (define s (pl:dataframe-column p n))
-               (for/list ([i (in-range (rows t))]) (pl:series-ref s i))))]
+               (define s (pl:ref p n))
+               (for/list ([i (in-range (rows t))]) (pl:ref s i))))]
       ['data-frame
        (define d (table->data-frame t))
        (define names (data-frame-column-names d))
@@ -68,7 +67,7 @@
                           ((,(expt 2 62)) int64)))])
       (match-define (list column dtype) row)
       (define p (table->polars (dataset-table '("c") (list (datum->cells column)))))
-      (check-equal? (pl:series-dtype (pl:dataframe-column p "c")) dtype (format "~s" column))))
+      (check-equal? (pl:dtype (pl:ref p "c")) dtype (format "~s" column))))
 
   (test-case "TF3 exact: derived types agree with every bundled registry"
     (for ([name (in-list bundled)])

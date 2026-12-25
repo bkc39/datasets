@@ -71,17 +71,17 @@
         "nixpkgs": "nixpkgs_2"
       },
       "locked": {
-        "lastModified": 1793152344,
-        "narHash": "sha256-iIglTkGnmJuYzf5RmF/43s/EJ6cWS3kPH4ybXMV2p70=",
+        "lastModified": 1798133709,
+        "narHash": "sha256-6ui/gF59wlz5ids3RCVf5QsGl/dISfiK7UwIkjWkd9g=",
         "owner": "bkc39",
         "repo": "rkt-polars",
-        "rev": "2b0c382dcac42452be8af14a1a6ab4f085ab67ca",
+        "rev": "9c09c7b0824e2153420fc75ab8028668c86f6cf7",
         "type": "github"
       },
       "original": {
         "owner": "bkc39",
         "repo": "rkt-polars",
-        "rev": "2b0c382dcac42452be8af14a1a6ab4f085ab67ca",
+        "rev": "9c09c7b0824e2153420fc75ab8028668c86f6cf7",
         "type": "github"
       }
     },

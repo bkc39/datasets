@@ -1,7 +1,7 @@
 #lang scribble/manual
 @(require scribble/eval "islr-chapters.rkt"
           (for-label racket/base datasets datasets/data-frame
-                     math/matrix (prefix-in pl: (except-in polars head series-ref ~>)) (prefix-in df: data-frame)))
+                     math/matrix (prefix-in pl: (except-in polars ~>)) (prefix-in df: data-frame)))
 @(define ev (make-base-eval '(require (only-in racket/list take))))
 
 @title[#:tag "datasets-guide"]{Guide}
@@ -35,8 +35,8 @@ that are downloaded and converted on first load.
 @examples[#:eval ev
  (require datasets (prefix-in pl: polars))
  (define iris (load-iris))
- (pl:dataframe-height iris)
- (pl:dataframe-column-names iris)]
+ (pl:height iris)
+ (pl:column-names iris)]
 
 The prefix keeps Polars operations distinct from Racket's arithmetic and other
 similarly named procedures. @racket[load-iris] returns 150 rows: four flower
@@ -52,7 +52,7 @@ Iris is bundled with the package, so loading it does not download anything.
 @examples[#:eval ev
  (dataset-names)
  (define cars (load-dataset 'mtcars #:columns '("model" "mpg")))
- (pl:dataframe-column-names cars)
+ (pl:column-names cars)
  (hash-ref (dataset-info 'mtcars) "identifiers")]
 
 Column names are strings. A selection preserves the order you give and retains
@@ -80,8 +80,8 @@ Missing measurements are @tt{null}, and each species' mean body mass skips them:
           (pl:agg (pl:mean (pl:col "body-mass-g")))
           (pl:sort '("species"))))
  (for/list ([row 3])
-   (list (pl:series-ref (pl:dataframe-column by-species "species") row)
-         (pl:series-ref (pl:dataframe-column by-species "body-mass-g") row)))]
+   (list (pl:ref (pl:ref by-species "species") row)
+         (pl:ref (pl:ref by-species "body-mass-g") row)))]
 
 Datasets from @tt{datasets-uci} also load by name. The @racket['digits] set is
 scikit-learn's handwritten digits: per image, 64 pixel counts and the digit:
@@ -100,8 +100,8 @@ be used directly in a group operation:
    (pl:~> iris
           (pl:group-by "species")
           (pl:agg (pl:mean (pl:col "sepal-length")))))
- (pl:dataframe-height by-species)
- (pl:dataframe-column-names by-species)]
+ (pl:height by-species)
+ (pl:column-names by-species)]
 
 The result has one row for each species. Grouped output need not follow category
 order; the intended level order is recorded separately in metadata:
@@ -122,7 +122,7 @@ Airquality has missing measurements. The table format uses
 
 @examples[#:eval ev
  (define air (load-airquality))
- (pl:polars-null? (pl:series-ref (pl:dataframe-column air "ozone") 4))
+ (pl:polars-null? (pl:ref (pl:ref air "ozone") 4))
  (define air-table (load-airquality #:format 'table))
  (define ozone (dataset-table-column air-table "ozone"))
  (for/sum ([value (in-vector ozone)])
@@ -289,7 +289,7 @@ reproducible. Two interleaving moons, plotted by label:
  (plot (list (points (moon 0) #:color 1 #:label "y = 0")
              (points (moon 1) #:color 2 #:label "y = 1"))
        #:x-label "x0" #:y-label "x1")
- (pl:dataframe-column-names (make-moons #:seed 0))]
+ (pl:column-names (make-moons #:seed 0))]
 
 Each table's metadata records the arguments and seed that produced it. See
 @secref["datasets-synthetic-reference" #:doc '(lib "datasets/core-doc/datasets-core.scrbl")]
@@ -310,7 +310,7 @@ The following example uses core data with Polars' constructors:
  (define own-frame
    (pl:dataframe
     (list (pl:series (dataset-table-column table "sepal-length") #:name "sepal-length"))))
- (pl:dataframe-height own-frame)]
+ (pl:height own-frame)]
 
 The repository's @tt{examples/core-with-polars.rkt} demonstrates the same pattern
 and is tested before the adapter package is installed. For downstream Nix,

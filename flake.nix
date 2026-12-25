@@ -2,7 +2,7 @@
   description = "Bundled datasets for Racket: immutable core and dataframe adapters";
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/07e1d92cdc0ed416cfa11ff3ca40d17e61cfba7a";
-    polars.url = "github:bkc39/rkt-polars/2b0c382dcac42452be8af14a1a6ab4f085ab67ca";
+    polars.url = "github:bkc39/rkt-polars/9c09c7b0824e2153420fc75ab8028668c86f6cf7";
     data-frame = { url = "github:alex-hhh/data-frame/ab3980c4da5a99d2b79172a32b9cb86b2c2b63b4"; flake = false; };
     al2-test-runner = { url = "github:alex-hhh/al2-test-runner/b6757271932151dff6507ee6f1b690d0268da808"; flake = false; };
   };
@@ -12,6 +12,10 @@
       each = nixpkgs.lib.genAttrs systems;
       repoPackages = nixpkgs.lib.remove "" (nixpkgs.lib.splitString "\n" (builtins.readFile ./scripts/packages.txt));
       pkgsFor = system: import nixpkgs { inherit system; };
+      # The package polars depends on per platform. It holds no library here:
+      # RKT_POLARS_COMPAT_LIB_PATH names the one Nix built.
+      nativePackage = system:
+        "polars-${builtins.replaceStrings [ "darwin" ] [ "macosx" ] system}";
       source = pkgs: pkgs.lib.cleanSourceWith {
         src = ./.;
         filter = path: type: !(builtins.elem (baseNameOf path)
@@ -42,6 +46,7 @@
                 raco pkg install --batch --deps fail --copy --no-setup --scope user ${deps}/*/
                 raco pkg install --batch --deps fail --copy --no-setup --scope user --name al2-test-runner ${al2-test-runner}
                 raco pkg install --batch --deps fail --copy --no-setup --scope user --name data-frame ${data-frame}
+                raco pkg install --batch --deps fail --copy --no-setup --scope user --name ${nativePackage system} ${polars}/native/${nativePackage system}
                 raco pkg install --batch --deps fail --copy --no-setup --scope user --name polars ${polars}/polars
                 raco setup --no-docs --pkgs tzdata polars data-frame
               ''}
@@ -82,6 +87,7 @@
               raco pkg install --batch --deps fail --copy --no-setup --scope user ${deps}/*/
               raco pkg install --batch --deps fail --copy --no-setup --scope user --name al2-test-runner ${al2-test-runner}
               raco pkg install --batch --deps fail --copy --no-setup --scope user --name data-frame ${data-frame}
+              raco pkg install --batch --deps fail --copy --no-setup --scope user --name ${nativePackage system} ${polars}/native/${nativePackage system}
               raco pkg install --batch --deps fail --copy --no-setup --scope user --name polars ${polars}/polars
               raco pkg install --batch --deps fail --copy --no-setup --scope user ${racket-linters}/*/
               raco setup -j "$NIX_BUILD_CORES" --pkgs tzdata polars data-frame threading-doc resyntax

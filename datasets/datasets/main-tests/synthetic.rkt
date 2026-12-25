@@ -60,14 +60,14 @@
       (define t (apply/plist core (append args '(#:seed 5))))
       (define p (apply/plist w (append args '(#:seed 5))))
       (check-true (pl:dataframe? p))
-      (check-equal? (pl:dataframe-column-names p) (dataset-table-names t))
+      (check-equal? (pl:column-names p) (dataset-table-names t))
       (for ([n (in-list (dataset-table-names t))]
             [m (in-list (hash-ref (dataset-table-info t) "columns"))])
-        (define series (pl:dataframe-column p n))
-        (check-equal? (pl:series-dtype series)
+        (define series (pl:ref p n))
+        (check-equal? (pl:dtype series)
                       (match (hash-ref m "type") ["integer" 'int64] ["real" 'float64]))
         (for ([v (in-vector (dataset-table-column t n))] [i (in-naturals)])
-          (check-equal? (pl:series-ref series i) v)))))
+          (check-equal? (pl:ref series i) v)))))
 
   (test-case "exact: 'matrix succeeds for every generator"
     (for ([c (in-list cases)])
@@ -103,9 +103,9 @@
       (match format
         ['polars
          (define p (w #:n-samples n #:format format))
-         (check-equal? (pl:dataframe-column-names p) names)
-         (check-equal? (pl:dataframe-height p) 0)
-         (check-equal? (map (λ (c) (pl:series-dtype (pl:dataframe-column p c))) names)
+         (check-equal? (pl:column-names p) names)
+         (check-equal? (pl:height p) 0)
+         (check-equal? (map (λ (c) (pl:dtype (pl:ref p c))) names)
                        '(float64 float64 int64))]
         ['table
          (define t (w #:n-samples n #:format format))

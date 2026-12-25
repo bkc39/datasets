@@ -1,7 +1,15 @@
 name: packages
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  # The racket jobs install polars and data-frame from the live catalog; the
+  # nix jobs use the flake's pins, so a release upstream cannot change them.
+  schedule:
+    - cron: '17 6 * * *'
 jobs:
   nix:
+    if: github.event_name != 'schedule'
     strategy:
       fail-fast: false
       matrix:
@@ -36,6 +44,7 @@ jobs:
           sudo unshare --net -- env PATH="$PATH" bash "$GITHUB_WORKSPACE/scripts/install-check.sh" /tmp/datasets-dependencies/sources core
           sudo unshare --net -- env PATH="$PATH" bash "$GITHUB_WORKSPACE/scripts/install-check.sh" /tmp/datasets-dependencies/sources full
   racket-macos:
+    if: github.event_name != 'schedule'
     strategy:
       fail-fast: false
       matrix:
